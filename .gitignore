@@ -1,0 +1,34 @@
+# ─── Maven Build Output ────────────────────────────────
+target/
+*.class
+
+# ─── Eclipse IDE Files ─────────────────────────────────
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+
+# ─── IntelliJ IDEA Files ───────────────────────────────
+.idea/
+*.iml
+*.iws
+
+# ─── OS Generated Files ────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Test Output ───────────────────────────────────────
+test-output/
+screenshots/
+
+# ─── Logs ──────────────────────────────────────────────
+*.log
+logs/
+
+# ─── WebDriverManager Cache ────────────────────────────
+.wdm/
+
+# ─── Keep config but ignore sensitive overrides ────────
+# config.properties is committed (no real passwords here)
+# If you had real passwords, add: src/main/resources/config.properties
