@@ -67,29 +67,42 @@ public class BaseTest {
             WebDriverManager.chromedriver().setup();
             ChromeOptions chromeOptions = new ChromeOptions();
 
-            // ─── Window ────────────────────────────────────────
-            chromeOptions.addArguments("--start-maximized");
-            chromeOptions.addArguments("--no-sandbox");
-            chromeOptions.addArguments("--disable-dev-shm-usage");
-            chromeOptions.addArguments("--remote-allow-origins=*");
+            // ─── Detect CI Environment ─────────────────────────
+            // GitHub Actions sets CI=true automatically
+            // We use this to enable headless mode in pipeline
+            boolean isCI = "true".equalsIgnoreCase(
+                System.getenv("CI")
+            );
 
-            // ─── Disable ALL Chrome popups ─────────────────────
-            chromeOptions.addArguments("--disable-notifications");
-            chromeOptions.addArguments("--disable-popup-blocking");
-            chromeOptions.addArguments("--disable-save-password-bubble");
-            chromeOptions.addArguments("--disable-translate");
-            chromeOptions.addArguments("--disable-extensions");
+            if (isCI) {
+                System.out.println(
+                    "[BaseTest] CI environment detected → Headless mode ON"
+                );
+                chromeOptions.addArguments("--headless=new");
+                chromeOptions.addArguments("--no-sandbox");
+                chromeOptions.addArguments("--disable-dev-shm-usage");
+                chromeOptions.addArguments("--disable-gpu");
+                chromeOptions.addArguments("--window-size=1920,1080");
+                chromeOptions.addArguments("--remote-allow-origins=*");
+            } else {
+                System.out.println(
+                    "[BaseTest] Local environment → Headed mode (visible browser)"
+                );
+                chromeOptions.addArguments("--start-maximized");
+                chromeOptions.addArguments("--disable-notifications");
+                chromeOptions.addArguments("--disable-popup-blocking");
+                chromeOptions.addArguments("--disable-save-password-bubble");
+                chromeOptions.addArguments("--disable-extensions");
 
-            // ─── THIS IS THE KEY FIX ───────────────────────────
-            // Disable password manager and credential saving completely
-            java.util.Map<String, Object> prefs = new java.util.HashMap<>();
-            prefs.put("credentials_enable_service", false);
-            prefs.put("profile.password_manager_enabled", false);
-            prefs.put("profile.password_manager_leak_detection", false);
-            chromeOptions.setExperimentalOption("prefs", prefs);
-
-            // Use a fresh Chrome profile (no saved passwords/popups)
-            chromeOptions.addArguments("--incognito");
+                // Disable password manager popup (fixed our logout bug)
+                java.util.Map<String, Object> prefs =
+                    new java.util.HashMap<>();
+                prefs.put("credentials_enable_service", false);
+                prefs.put("profile.password_manager_enabled", false);
+                prefs.put("profile.password_manager_leak_detection", false);
+                chromeOptions.setExperimentalOption("prefs", prefs);
+                chromeOptions.addArguments("--incognito");
+            }
 
             return new ChromeDriver(chromeOptions);
 
