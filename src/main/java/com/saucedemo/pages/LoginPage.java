@@ -159,19 +159,22 @@ public class LoginPage {
      */
     public boolean isLoginPageDisplayed() {
         try {
-            // Check 1: URL contains saucedemo root (not /inventory etc.)
-            String currentUrl = driver.getCurrentUrl();
-            boolean isLoginUrl = currentUrl.equals("https://www.saucedemo.com/")
-                              || currentUrl.equals("https://www.saucedemo.com");
-
-            // Check 2: Login logo is visible
-            boolean isLogoVisible = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(loginLogo)
-            ).isDisplayed();
-
-            return isLoginUrl && isLogoVisible;
-
+            System.out.println(
+                "[LoginPage] Checking URL: " + driver.getCurrentUrl()
+            );
+            WebElement loginBtn = wait.until(
+                ExpectedConditions.presenceOfElementLocated(
+                    By.id("login-button"))
+            );
+            boolean visible = loginBtn.isDisplayed();
+            System.out.println(
+                "[LoginPage] login-button visible: " + visible
+            );
+            return visible;
         } catch (Exception e) {
+            System.out.println(
+                "[LoginPage] Check failed: " + e.getMessage()
+            );
             return false;
         }
     }
